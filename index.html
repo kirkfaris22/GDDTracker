@@ -3,14 +3,60 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GDD-Tracker — Smart Lawn Care</title>
+<title>GDDTracker: Lawn Care — GDD, PGR &amp; Fertilizer Timing</title>
+<meta name="description" content="Time every lawn application with live Growing Degree Days. GDDTracker 3.0 adds a 48-hour spray window, weather-shifted care plan, lawn map, bag scanner, turf diagnostics, and journal. $0.99/month or $9.99/year. No ads, no data selling.">
+<link rel="canonical" href="https://gdd-tracker.com/">
+<meta name="theme-color" content="#0c0f14">
+<meta name="apple-itunes-app" content="app-id=6752981800">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GDDTracker">
+<meta property="og:title" content="GDDTracker: Lawn Care — GDD, PGR &amp; Fertilizer Timing">
+<meta property="og:description" content="Live Growing Degree Days still lead. GDDTracker 3.0 adds spray windows, a weather-shifted care plan, lawn mapping, bag scanning, turf diagnostics, and a journal. Privacy-first lawn care for iPhone and Apple Watch.">
+<meta property="og:image" content="https://gdd-tracker.com/images/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="GDDTracker 3.0 — Lawn care, driven by science">
+<meta property="og:url" content="https://gdd-tracker.com/">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GDDTracker: Lawn Care — GDD, PGR &amp; Fertilizer Timing">
+<meta name="twitter:description" content="Live Growing Degree Days still lead. GDDTracker 3.0 adds spray windows, a weather-shifted care plan, lawn mapping, bag scanning, turf diagnostics, and a journal.">
+<meta name="twitter:image" content="https://gdd-tracker.com/images/og-image.png">
+<meta name="twitter:image:alt" content="GDDTracker 3.0 — Lawn care, driven by science">
+
+<link rel="icon" href="images/favicon.ico" sizes="32x32">
+<link rel="icon" href="images/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,400&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="images/screenshots/01-gdd-hero.webp" type="image/webp">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "GDDTracker",
+  "operatingSystem": "iOS 17.6+, watchOS 11.6+",
+  "applicationCategory": "LifestyleApplication",
+  "description": "Lawn care driven by live Growing Degree Days, with spray windows, a weather-shifted care plan, fertilizer timing, and a lawn journal.",
+  "url": "https://gdd-tracker.com/",
+  "downloadUrl": "https://apps.apple.com/us/app/id6752981800",
+  "image": "https://gdd-tracker.com/images/og-image.png",
+  "offers": [
+    { "@type": "Offer", "price": "0.99", "priceCurrency": "USD", "name": "GDDTracker Pro Monthly" },
+    { "@type": "Offer", "price": "9.99", "priceCurrency": "USD", "name": "GDDTracker Pro Annual" }
+  ],
+  "author": { "@type": "Person", "name": "Kirk Faris" }
+}
+</script>
 <style>
     :root {
         --bg: #0c0f14;
         --surface: #141820;
+        --surface-2: #1a2030;
         --border: rgba(255,255,255,0.06);
         --border-hover: rgba(255,255,255,0.12);
         --text: #e8eaf0;
@@ -21,9 +67,12 @@
         --accent-blue-dim: rgba(96,165,250,0.08);
         --radius: 16px;
         --radius-sm: 10px;
+        --max: 1120px;
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
 
     body {
         background: var(--bg);
@@ -33,7 +82,28 @@
         overflow-x: hidden;
     }
 
-    /* — Ambient background — */
+    img { max-width: 100%; height: auto; display: block; }
+
+    a:focus-visible,
+    button:focus-visible {
+        outline: 2px solid var(--accent-green);
+        outline-offset: 3px;
+    }
+
+    .skip-link {
+        position: absolute;
+        left: 16px;
+        top: -48px;
+        z-index: 200;
+        background: var(--accent-green);
+        color: #0c0f14;
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .skip-link:focus { top: 12px; }
+
     .bg-glow {
         position: fixed;
         inset: 0;
@@ -67,7 +137,6 @@
         100% { transform: translate(40px, 30px) scale(1.15); }
     }
 
-    /* — Grain — */
     .grain {
         position: fixed;
         inset: 0;
@@ -78,7 +147,6 @@
         background-size: 180px;
     }
 
-    /* — Top nav bar — */
     .top-bar {
         position: fixed;
         top: 0;
@@ -113,7 +181,6 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
-        display: block;
     }
     .logo-text {
         font-family: 'Fraunces', serif;
@@ -121,9 +188,7 @@
         font-weight: 700;
         letter-spacing: -0.02em;
     }
-    .logo-text span {
-        color: var(--accent-green);
-    }
+    .logo-text span { color: var(--accent-green); }
     .nav-links {
         display: flex;
         align-items: center;
@@ -145,11 +210,6 @@
         color: var(--text);
         background: rgba(255,255,255,0.05);
     }
-    .nav-link svg {
-        opacity: 0.6;
-        flex-shrink: 0;
-    }
-    .nav-link:hover svg { opacity: 1; }
     .nav-link.primary {
         background: var(--accent-green);
         color: #0c0f14;
@@ -159,17 +219,24 @@
         background: #5eead4;
         box-shadow: 0 4px 16px rgba(52,211,153,0.25);
     }
-    .nav-link.primary svg { opacity: 1; }
 
-    /* — Hero — */
+    .wrap {
+        position: relative;
+        z-index: 2;
+        width: min(var(--max), calc(100% - 48px));
+        margin: 0 auto;
+    }
+
     .hero {
         position: relative;
         z-index: 2;
-        display: flex;
-        flex-direction: column;
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 48px;
         align-items: center;
-        padding: 110px 24px 40px;
-        text-align: center;
+        width: min(var(--max), calc(100% - 48px));
+        margin: 0 auto;
+        padding: 128px 0 56px;
         animation: fadeUp 0.7s ease-out 0.15s both;
     }
     .hero-badge {
@@ -189,74 +256,57 @@
     }
     .hero h1 {
         font-family: 'Fraunces', serif;
-        font-size: clamp(2rem, 5.5vw, 3.2rem);
+        font-size: clamp(2.2rem, 5.4vw, 3.6rem);
         font-weight: 700;
-        line-height: 1.12;
+        line-height: 1.1;
         letter-spacing: -0.025em;
-        margin-bottom: 14px;
-        max-width: 600px;
+        margin-bottom: 16px;
+        max-width: 14ch;
     }
     .hero h1 em {
         font-style: italic;
         color: var(--accent-green);
     }
-    .hero p {
+    .hero-lead {
+        color: var(--text);
+        font-size: 1.12rem;
+        line-height: 1.55;
+        max-width: 36rem;
+        margin-bottom: 10px;
+        font-weight: 500;
+    }
+    .hero-sub {
         color: var(--text-muted);
-        font-size: 1.05rem;
-        line-height: 1.6;
-        max-width: 480px;
-        margin-bottom: 8px;
+        font-size: 1.02rem;
+        line-height: 1.65;
+        max-width: 36rem;
+        margin-bottom: 28px;
     }
-
-    /* — Video section — */
-    .video-section {
-        position: relative;
-        z-index: 2;
-        max-width: 420px;
-        margin: 0 auto;
-        padding: 0 24px 24px;
-        animation: fadeUp 0.8s ease-out 0.3s both;
+    .hero-visual {
+        justify-self: center;
+        width: min(340px, 100%);
     }
-    .video-wrapper {
-        position: relative;
-        border-radius: var(--radius);
+    .phone-shot {
+        border-radius: 28px;
         overflow: hidden;
         border: 1px solid var(--border);
-        background: var(--surface);
+        background: #07140f;
         box-shadow:
-            0 4px 24px rgba(0,0,0,0.3),
-            0 0 80px rgba(52,211,153,0.04);
-        cursor: pointer;
-        transition: border-color 0.3s, box-shadow 0.4s, transform 0.3s;
+            0 18px 50px rgba(0,0,0,0.45),
+            0 0 80px rgba(52,211,153,0.08);
     }
-    .video-wrapper:hover {
-        border-color: var(--border-hover);
-        box-shadow:
-            0 8px 40px rgba(0,0,0,0.4),
-            0 0 100px rgba(52,211,153,0.08);
-        transform: translateY(-3px);
-    }
-    .video-wrapper video {
-        display: block;
-        width: 100%;
-        height: auto;
-        max-height: 75vh;
-        object-fit: contain;
-        background: black;
-    }
+    .phone-shot img { width: 100%; }
 
-    /* — CTA below video — */
     .cta-row {
         display: flex;
         align-items: center;
-        justify-content: center;
-        gap: 14px;
-        margin-top: 24px;
-        animation: fadeUp 0.7s ease-out 0.45s both;
+        flex-wrap: wrap;
+        gap: 12px;
     }
     .cta-btn {
         display: inline-flex;
         align-items: center;
+        justify-content: center;
         gap: 8px;
         padding: 13px 26px;
         border-radius: var(--radius-sm);
@@ -284,41 +334,386 @@
     }
     .cta-btn.secondary:hover {
         border-color: var(--border-hover);
-        background: var(--surface);
         box-shadow: 0 4px 16px rgba(0,0,0,0.2);
         transform: translateY(-1px);
     }
-    .cta-btn svg {
-        flex-shrink: 0;
-        transition: transform 0.25s;
-    }
-    .cta-btn:hover svg {
-        transform: translateX(2px);
-    }
-
-    /* — Tap hint — */
-    .tap-hint {
-        text-align: center;
+    .hero-note {
         margin-top: 14px;
         color: var(--text-muted);
-        font-size: 0.78rem;
-        opacity: 0.5;
-        animation: fadeUp 0.7s ease-out 0.55s both;
+        font-size: 0.82rem;
     }
 
-    /* — Footer — */
+    .section {
+        position: relative;
+        z-index: 2;
+        padding: 72px 0;
+        scroll-margin-top: 88px;
+    }
+    .section-head {
+        text-align: center;
+        max-width: 640px;
+        margin: 0 auto 36px;
+    }
+    .section-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border-radius: 100px;
+        background: var(--accent-green-dim);
+        border: 1px solid rgba(52,211,153,0.12);
+        color: var(--accent-green);
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        margin-bottom: 14px;
+    }
+    .section h2 {
+        font-family: 'Fraunces', serif;
+        font-size: clamp(1.7rem, 3.4vw, 2.4rem);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+        margin-bottom: 12px;
+    }
+    .section-head p {
+        color: var(--text-muted);
+        font-size: 1.02rem;
+        line-height: 1.6;
+    }
+
+    .showcase {
+        background: linear-gradient(180deg, transparent, rgba(20,24,32,0.45), transparent);
+    }
+    .shot-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+    .shot-status {
+        color: var(--text-muted);
+        font-size: 0.88rem;
+        font-weight: 500;
+    }
+    .shot-status strong { color: var(--text); font-weight: 600; }
+    .shot-nav {
+        display: flex;
+        gap: 8px;
+    }
+    .shot-nav button {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: border-color 0.2s, background 0.2s;
+    }
+    .shot-nav button:hover {
+        border-color: var(--border-hover);
+        background: var(--surface-2);
+    }
+    .shot-track {
+        display: flex;
+        gap: 18px;
+        overflow-x: auto;
+        scroll-margin-top: 108px;
+        scroll-snap-type: x mandatory;
+        scroll-padding: 8px;
+        padding: 8px 4px 18px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(52,211,153,0.35) transparent;
+    }
+    .shot-card {
+        flex: 0 0 min(280px, 78vw);
+        scroll-snap-align: center;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        padding: 12px 12px 16px;
+        transition: border-color 0.25s, transform 0.25s;
+    }
+    .shot-card.is-active {
+        border-color: rgba(52,211,153,0.35);
+        box-shadow: 0 0 0 1px rgba(52,211,153,0.12);
+    }
+    .shot-card .phone-shot {
+        border-radius: 18px;
+        box-shadow: none;
+        display: flex;
+        justify-content: center;
+        background: #07140f;
+    }
+    .shot-card .phone-shot img {
+        width: auto;
+        max-width: 100%;
+        max-height: min(58vh, 520px);
+        height: auto;
+    }
+    .shot-card h3 {
+        font-family: 'Fraunces', serif;
+        font-size: 1.05rem;
+        font-weight: 500;
+        margin: 14px 6px 4px;
+        letter-spacing: -0.01em;
+    }
+    .shot-card p {
+        color: var(--text-muted);
+        font-size: 0.84rem;
+        line-height: 1.45;
+        margin: 0 6px;
+    }
+    .shot-dots {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 8px;
+    }
+    .shot-dots button {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        border: 0;
+        background: rgba(255,255,255,0.16);
+        cursor: pointer;
+        padding: 0;
+    }
+    .shot-dots button[aria-current="true"] {
+        background: var(--accent-green);
+        width: 22px;
+        border-radius: 100px;
+    }
+    .shot-thumbs {
+        display: none;
+        grid-template-columns: repeat(8, 1fr);
+        gap: 10px;
+        margin-top: 22px;
+    }
+    .shot-thumbs button {
+        border: 1px solid var(--border);
+        background: var(--surface);
+        border-radius: 12px;
+        padding: 4px;
+        cursor: pointer;
+        overflow: hidden;
+    }
+    .shot-thumbs button[aria-current="true"] {
+        border-color: rgba(52,211,153,0.5);
+    }
+    .shot-thumbs img {
+        width: 100%;
+        border-radius: 8px;
+        aspect-ratio: 720 / 1564;
+        object-fit: cover;
+        object-position: top;
+    }
+
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+    }
+    .feature-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 24px 22px;
+        transition: border-color 0.25s, transform 0.25s;
+    }
+    .feature-card:hover {
+        border-color: var(--border-hover);
+        transform: translateY(-2px);
+    }
+    .feature-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--accent-green-dim);
+        border: 1px solid rgba(52,211,153,0.12);
+        color: var(--accent-green);
+        margin-bottom: 14px;
+    }
+    .feature-card h3 {
+        font-family: 'Fraunces', serif;
+        font-size: 1.15rem;
+        font-weight: 500;
+        margin-bottom: 8px;
+        letter-spacing: -0.01em;
+    }
+    .feature-card p,
+    .feature-card li {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        line-height: 1.55;
+    }
+    .feature-card ul {
+        list-style: none;
+        margin-top: 10px;
+    }
+    .feature-card li {
+        position: relative;
+        padding-left: 16px;
+        margin-bottom: 6px;
+    }
+    .feature-card li::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 8px;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent-green);
+        opacity: 0.55;
+    }
+
+    .eco-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 12px;
+    }
+    .eco-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px 16px;
+        text-align: center;
+    }
+    .eco-card h3 {
+        font-size: 0.95rem;
+        font-weight: 600;
+        margin: 10px 0 6px;
+    }
+    .eco-card p {
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        line-height: 1.45;
+    }
+
+    .pricing-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        max-width: 760px;
+        margin: 0 auto;
+    }
+    .price-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 28px 26px;
+    }
+    .price-card.featured {
+        border-color: rgba(52,211,153,0.28);
+        background: linear-gradient(180deg, rgba(52,211,153,0.08), var(--surface) 42%);
+        box-shadow: 0 0 40px rgba(52,211,153,0.06);
+    }
+    .price-label {
+        color: var(--accent-green);
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+    }
+    .price-card h3 {
+        font-family: 'Fraunces', serif;
+        font-size: 1.3rem;
+        font-weight: 500;
+        margin-bottom: 8px;
+    }
+    .price {
+        font-family: 'Fraunces', serif;
+        font-size: 2.4rem;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        margin-bottom: 4px;
+    }
+    .price span {
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.95rem;
+        font-weight: 500;
+        color: var(--text-muted);
+    }
+    .price-card p {
+        color: var(--text-muted);
+        font-size: 0.92rem;
+        line-height: 1.55;
+        margin: 10px 0 20px;
+    }
+    .price-card .cta-btn { width: 100%; }
+    .pricing-note {
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 0.86rem;
+        line-height: 1.55;
+        max-width: 560px;
+        margin: 22px auto 0;
+    }
+
+    .privacy-band {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 24px;
+        align-items: center;
+        background: linear-gradient(135deg, rgba(52,211,153,0.07), rgba(96,165,250,0.05));
+        border: 1px solid rgba(52,211,153,0.12);
+        border-radius: 22px;
+        padding: 32px;
+    }
+    .privacy-band h2 { margin-bottom: 10px; }
+    .privacy-band p {
+        color: var(--text-muted);
+        line-height: 1.6;
+    }
+    .privacy-points {
+        display: grid;
+        gap: 10px;
+    }
+    .privacy-points div {
+        background: rgba(12,15,20,0.35);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 14px;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .final-cta {
+        text-align: center;
+        padding-bottom: 24px;
+    }
+    .final-cta h2 { margin-bottom: 10px; }
+    .final-cta p {
+        color: var(--text-muted);
+        margin-bottom: 22px;
+    }
+    .final-cta .cta-row { justify-content: center; }
+
     .footer {
         position: relative;
         z-index: 2;
         text-align: center;
         padding: 48px 24px 32px;
         border-top: 1px solid var(--border);
-        margin-top: 48px;
+        margin-top: 24px;
     }
     .footer-links {
         display: flex;
         align-items: center;
         justify-content: center;
+        flex-wrap: wrap;
         gap: 24px;
         margin-bottom: 16px;
     }
@@ -336,21 +731,48 @@
         opacity: 0.5;
     }
 
-    /* — Responsive — */
+    @media (min-width: 960px) {
+        .shot-thumbs { display: grid; }
+        .shot-card { flex-basis: 300px; }
+    }
+
+    @media (max-width: 960px) {
+        .hero {
+            grid-template-columns: 1fr;
+            text-align: center;
+            padding-top: 112px;
+            gap: 32px;
+        }
+        .hero h1, .hero-lead, .hero-sub { margin-left: auto; margin-right: auto; }
+        .cta-row { justify-content: center; }
+        .feature-grid { grid-template-columns: 1fr 1fr; }
+        .eco-grid { grid-template-columns: 1fr 1fr; }
+        .privacy-band { grid-template-columns: 1fr; }
+    }
+
     @media (max-width: 640px) {
         .top-bar { padding: 14px 18px; }
         .logo-text { font-size: 1rem; }
         .nav-link { padding: 7px 12px; font-size: 0.8rem; }
-        .hero { padding: 100px 18px 32px; }
-        .video-section { padding: 0 18px 18px; }
-        .cta-row { flex-direction: column; gap: 10px; }
-        .cta-btn { width: 100%; justify-content: center; }
-    }
-    @media (max-width: 420px) {
+        .wrap, .hero { width: min(var(--max), calc(100% - 36px)); }
+        .hero { padding: 100px 0 36px; }
+        .hero-visual { width: min(300px, 100%); }
+        .cta-row { flex-direction: column; }
+        .cta-btn { width: 100%; }
+        .section { padding: 52px 0; }
+        .feature-grid, .pricing-grid, .eco-grid { grid-template-columns: 1fr; }
+        .privacy-band { padding: 24px 18px; }
         .nav-link.hide-mobile { display: none; }
     }
 
-    /* — Animations — */
+    @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after {
+            animation: none !important;
+            transition: none !important;
+        }
+    }
+
     @keyframes fadeUp {
         from { opacity: 0; transform: translateY(20px); }
         to { opacity: 1; transform: translateY(0); }
@@ -363,72 +785,491 @@
 </head>
 <body>
 
+<a class="skip-link" href="#main">Skip to content</a>
 <div class="bg-glow"></div>
 <div class="grain"></div>
 
-<!-- Top Navigation -->
-<nav class="top-bar">
-    <a href="https://gdd-tracker.com" class="logo">
+<nav class="top-bar" aria-label="Primary">
+    <a href="https://gdd-tracker.com/" class="logo">
         <div class="logo-icon">
-            <img src="images/icon.png" alt="GDD-Tracker">
+            <img src="images/icon-64.png" alt="" width="34" height="34">
         </div>
-        <span class="logo-text">GDD<span>-Tracker</span></span>
+        <span class="logo-text">GDD<span>Tracker</span></span>
     </a>
     <div class="nav-links">
-        <a href="https://gdd-tracker.com/support" class="nav-link hide-mobile">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
-            Support
-        </a>
-        <a href="https://gdd-tracker.com/privacy" class="nav-link hide-mobile">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
-            Privacy
-        </a>
-        <a href="https://apps.apple.com/us/app/gddtracker/id6752981800" class="nav-link primary">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l0 14"/><path d="M18 13l-6 6-6-6"/></svg>
-            Get the App
-        </a>
+        <a href="#features" class="nav-link hide-mobile">Features</a>
+        <a href="#pricing" class="nav-link hide-mobile">Pricing</a>
+        <a href="https://gdd-tracker.com/support" class="nav-link hide-mobile">Support</a>
+        <a href="https://gdd-tracker.com/privacy" class="nav-link hide-mobile">Privacy</a>
+        <a href="https://apps.apple.com/us/app/id6752981800" class="nav-link primary">Get the App</a>
     </div>
 </nav>
 
-<!-- Hero -->
+<main id="main">
 <section class="hero">
-    <div class="hero-badge">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg>
-        Available on the App Store
+    <div>
+        <div class="hero-badge">GDDTracker 3.0 · Available on the App Store</div>
+        <h1>Lawn care, driven by <em>science</em></h1>
+        <p class="hero-lead">Live Growing Degree Days still lead. Time every spray, feed, and PGR pass to the heat your grass actually accumulates.</p>
+        <p class="hero-sub">GDDTracker 3.0 adds a 48-hour spray window, a weather-shifted 12-month care plan, satellite lawn mapping, on-device bag scanning, turf diagnostics, and a full lawn journal — built for warm- and cool-season turf.</p>
+        <div class="cta-row">
+            <a href="https://apps.apple.com/us/app/id6752981800" class="cta-btn primary">
+                Download on the App Store
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
+            <a href="#shot-track" class="cta-btn secondary">See GDDTracker 3.0</a>
+        </div>
+        <p class="hero-note">Pro is $0.99/month or $9.99/year, with a 7-day free trial on annual. No ads. No data selling.</p>
     </div>
-    <h1>Lawn care, driven by <em>science</em></h1>
-    <p>Track Growing Degree Days, get precision-timed treatment alerts, and take the guesswork out of lawn care.</p>
+    <div class="hero-visual">
+        <div class="phone-shot">
+            <picture>
+                <source srcset="images/screenshots/01-gdd-hero.webp" type="image/webp">
+                <img src="images/screenshots/01-gdd-hero.png" alt="GDDTracker Today screen showing live Growing Degree Day progress toward the next application" width="720" height="1564" fetchpriority="high" decoding="async">
+            </picture>
+        </div>
+    </div>
 </section>
 
-<!-- Video -->
-<section class="video-section">
-    <div class="video-wrapper" onclick="window.location.href='https://apps.apple.com/us/app/gddtracker/id6752981800'">
-        <video autoplay muted loop playsinline>
-            <source src="GDDTracker.mov" type="video/mp4">
-        </video>
+<section class="section showcase" id="screenshots" aria-labelledby="screens-heading">
+    <div class="wrap">
+        <div class="section-head">
+            <div class="section-kicker">App Store story</div>
+            <h2 id="screens-heading">GDDTracker 3.0, in order</h2>
+            <p>Swipe or use the controls to walk through the eight finalized 3.0 screens, from live GDD on Today to the lawn journal.</p>
+        </div>
+        <div class="shot-toolbar">
+            <p class="shot-status" id="shot-status"><strong>1 / 8</strong> · Live Growing Degree Days</p>
+            <div class="shot-nav">
+                <button type="button" id="shot-prev" aria-label="Previous screenshot">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <button type="button" id="shot-next" aria-label="Next screenshot">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+            </div>
+        </div>
+        <div class="shot-track" id="shot-track" tabindex="0" aria-label="GDDTracker 3.0 screenshots">
+            <article class="shot-card is-active" data-index="0">
+                <div class="phone-shot">
+                    <picture>
+                        <source srcset="images/screenshots/01-gdd-hero.webp" type="image/webp">
+                        <img src="images/screenshots/01-gdd-hero.png" alt="Today screen with live GDD ring, spray conditions, soil temperature, and watering progress" width="720" height="1564" loading="lazy" decoding="async">
+                    </picture>
+                </div>
+                <h3>Time Every Application To The Degree.</h3>
+                <p>Live GDD tracking built for serious turf.</p>
+            </article>
+            <article class="shot-card" data-index="1">
+                <div class="phone-shot">
+                    <picture>
+                        <source srcset="images/screenshots/02-spray-window.webp" type="image/webp">
+                        <img src="images/screenshots/02-spray-window.png" alt="Smart 48-hour spray window scoring wind, rain, and temperature" width="720" height="1564" loading="lazy" decoding="async">
+                    </picture>
+                </div>
+                <h3>Spray When Conditions Are Actually Right.</h3>
+                <p>48-hour wind, rain, and temperature scoring, plus a live timer.</p>
+            </article>
+            <article class="shot-card" data-index="2">
+                <div class="phone-shot">
+                    <picture>
+                        <source srcset="images/screenshots/03-care-plan.webp" type="image/webp">
+                        <img src="images/screenshots/03-care-plan.png" alt="12-month weather-shifted care plan and year map" width="720" height="1564" loading="lazy" decoding="async">
+                    </picture>
+                </div>
+                <h3>A Full-Year Plan Shifted By Weather.</h3>
+                <p>Warm- and cool-season schedules that adapt automatically.</p>
+            </article>
+            <article class="shot-card" data-index="3">
+                <div class="phone-shot">
+                    <picture>
+                        <source srcset="images/screenshots/04-lawn-map.webp" type="image/webp">
+                        <img src="images/screenshots/04-lawn-map.png" alt="My Lawn Map measuring a yard from satellite imagery" width="720" height="1564" loading="lazy" decoding="async">
+                    </picture>
+                </div>
+                <h3>Measure Your Yard From Satellite.</h3>
+                <p>Exact square footage for accurate product rates.</p>
+            </article>
+            <article class="shot-card" data-index="4">
+                <div class="phone-shot">
+                    <picture>
+                        <source srcset="images/screenshots/05-bag-scanner.webp" type="image/webp">
+                        <img src="images/screenshots/05-bag-scanner.png" alt="Bag and label scanner filling the N-P-K fertilizer calculator" width="720" height="1564" loading="lazy" decoding="async">
+                    </picture>
+                </div>
+                <h3>Snap Any Bag. Get Exact Rates.</h3>
+                <p>On-device OCR fills N-P-K and tank mix math instantly.</p>
+            </article>
+            <article class="shot-card" data-index="5">
+                <div class="phone-shot">
+                    <picture>
+                        <source srcset="images/screenshots/06-turf-diagnostics.webp" type="image/webp">
+                        <img src="images/screenshots/06-turf-diagnostics.png" alt="Turf diagnostics photo guide for weeds, fungus, and pests" width="720" height="1564" loading="lazy" decoding="async">
+                    </picture>
+                </div>
+                <h3>Spot Weeds, Fungus &amp; Pests Faster.</h3>
+                <p>Visual photo guide with seasonal matching.</p>
+            </article>
+            <article class="shot-card" data-index="6">
+                <div class="phone-shot">
+                    <picture>
+                        <source srcset="images/screenshots/07-nutrient-budget.webp" type="image/webp">
+                        <img src="images/screenshots/07-nutrient-budget.png" alt="Nutrient budget tracking annual nitrogen, chemical caps, and soil tests" width="720" height="1564" loading="lazy" decoding="async">
+                    </picture>
+                </div>
+                <h3>Track Annual Nitrogen &amp; Soil Tests.</h3>
+                <p>Stay under chemical caps with pro-grade precision.</p>
+            </article>
+            <article class="shot-card" data-index="7">
+                <div class="phone-shot">
+                    <picture>
+                        <source srcset="images/screenshots/08-journal.webp" type="image/webp">
+                        <img src="images/screenshots/08-journal.png" alt="Lawn journal with photo timeline and logged applications" width="720" height="1564" loading="lazy" decoding="async">
+                    </picture>
+                </div>
+                <h3>Every Mow, Spray &amp; Photo Logged.</h3>
+                <p>Complete history synced with iPhone, Watch, and Siri.</p>
+            </article>
+        </div>
+        <div class="shot-dots" id="shot-dots" role="tablist" aria-label="Screenshot pages"></div>
+        <div class="shot-thumbs" id="shot-thumbs" aria-label="Screenshot thumbnails"></div>
     </div>
-    <div class="cta-row">
-        <a href="https://apps.apple.com/us/app/gddtracker/id6752981800" class="cta-btn primary">
-            Download on App Store
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-        </a>
-        <a href="https://gdd-tracker.com/support" class="cta-btn secondary">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
-            Get Support
-        </a>
-    </div>
-    <p class="tap-hint">Tap the video to view on the App Store</p>
 </section>
 
-<!-- Footer -->
+<section class="section" id="features" aria-labelledby="features-heading">
+    <div class="wrap">
+        <div class="section-head">
+            <div class="section-kicker">The 3.0 suite</div>
+            <h2 id="features-heading">Everything around live GDD</h2>
+            <p>Growing Degree Days stay at the center. The rest of the toolkit helps you plan, measure, mix, diagnose, and log the work.</p>
+        </div>
+        <div class="feature-grid">
+            <article class="feature-card">
+                <div class="feature-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                </div>
+                <h3>Live Growing Degree Days</h3>
+                <p>Real, uncapped GDD progress from local temperatures, with Target Reached alerts when a threshold lands.</p>
+                <ul>
+                    <li>50+ warm- and cool-season grass presets</li>
+                    <li>Custom base temperatures and targets</li>
+                    <li>PGR reapplication timing by accumulated GDD</li>
+                </ul>
+            </article>
+            <article class="feature-card">
+                <div class="feature-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3"/><path d="M5 12H3"/><path d="M21 12h-2"/><circle cx="12" cy="13" r="5"/><path d="M12 13v3"/></svg>
+                </div>
+                <h3>Smart 48-Hour Spray Window</h3>
+                <p>Scores the next 48 hours by wind, rain, and temperature so you mix when conditions are actually right.</p>
+                <ul>
+                    <li>Best-hour timeline before you spray</li>
+                    <li>Live Field Timer count-up stopwatch</li>
+                    <li>Live Activity and Dynamic Island while you work</li>
+                </ul>
+            </article>
+            <article class="feature-card">
+                <div class="feature-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M8 3v4"/><path d="M16 3v4"/></svg>
+                </div>
+                <h3>12-Month Weather-Shifted Care Plan</h3>
+                <p>A full-year plan and Year Map that shift with soil temperature for warm- and cool-season turf.</p>
+                <ul>
+                    <li>Pre-emergent, PGR, fertilizer, and overseed windows</li>
+                    <li>Seasonal tasks move as the weather moves</li>
+                    <li>Mark plan items done from the notification</li>
+                </ul>
+            </article>
+            <article class="feature-card">
+                <div class="feature-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><path d="M9 3v15"/><path d="M15 6v15"/></svg>
+                </div>
+                <h3>My Lawn Map</h3>
+                <p>Trace your lawn on satellite imagery, subtract beds, and send exact square footage into every calculator.</p>
+                <ul>
+                    <li>Drop, drag, and refine boundary points</li>
+                    <li>Subtract beds and hardscape</li>
+                    <li>Square footage flows into rates automatically</li>
+                </ul>
+            </article>
+            <article class="feature-card">
+                <div class="feature-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a2 2 0 0 1 2-2h2"/><path d="M16 3h2a2 2 0 0 1 2 2v2"/><path d="M20 17v2a2 2 0 0 1-2 2h-2"/><path d="M8 21H6a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
+                </div>
+                <h3>On-Device Bag &amp; Label Scanner</h3>
+                <p>Scan with the camera, a photo, or pasted text. Apple Vision OCR fills the math on device.</p>
+                <ul>
+                    <li>N-P-K Fertilizer Calculator</li>
+                    <li>W-A-L-E-S Tank Mix Calculator</li>
+                    <li>Send a scan straight to the Journal</li>
+                </ul>
+            </article>
+            <article class="feature-card">
+                <div class="feature-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/><path d="M11 8v6"/><path d="M8 11h6"/></svg>
+                </div>
+                <h3>Turf Diagnostics</h3>
+                <p>A photo guide to weeds, fungus, and pests, matched by symptom and season so you can spot trouble faster.</p>
+                <ul>
+                    <li>Filter by weed, disease, pest, or abiotic stress</li>
+                    <li>See what is in season for your turf type</li>
+                    <li>Match circular patches, yellowing, and more</li>
+                </ul>
+            </article>
+            <article class="feature-card">
+                <div class="feature-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15v-4"/><path d="M12 15V8"/><path d="M16 15v-6"/></svg>
+                </div>
+                <h3>Annual Nitrogen, Chemical Caps &amp; Soil Tests</h3>
+                <p>Track lbs of nitrogen per 1,000 sq ft, yearly active-ingredient caps, and soil-test guidance.</p>
+                <ul>
+                    <li>Stay on track against annual N targets</li>
+                    <li>Watch product caps as you log applications</li>
+                    <li>pH, phosphorus, and potassium guidance</li>
+                </ul>
+            </article>
+            <article class="feature-card">
+                <div class="feature-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+                </div>
+                <h3>Lawn Journal</h3>
+                <p>Every mow, spray, watering, and photo stays in one history, with tools to judge turf progress over the season.</p>
+                <ul>
+                    <li>Before/After Photo Slider and Turf Health Score</li>
+                    <li>Mowing height and spring scalp guidance</li>
+                    <li>CSV and PDF export</li>
+                </ul>
+            </article>
+            <article class="feature-card">
+                <div class="feature-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="3"/><path d="M11 18h2"/></svg>
+                </div>
+                <h3>Watch, Siri, Widgets &amp; Sync</h3>
+                <p>Keep GDD and logging close at hand, with optional smart sprinklers shown only when you link them.</p>
+                <ul>
+                    <li>Apple Watch, Siri, and Action Button shortcuts</li>
+                    <li>Home Screen widgets and iCloud sync</li>
+                    <li>Optional HomeKit and Rachio sprinklers</li>
+                </ul>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="ecosystem" aria-labelledby="eco-heading">
+    <div class="wrap">
+        <div class="section-head">
+            <div class="section-kicker">On every Apple device</div>
+            <h2 id="eco-heading">Check GDD without opening a spreadsheet</h2>
+            <p>Live numbers, timers, and one-tap logging stay available from your wrist, lock screen, and voice.</p>
+        </div>
+        <div class="eco-grid">
+            <article class="eco-card">
+                <div class="feature-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="3"/><path d="M11 18h2"/></svg>
+                </div>
+                <h3>Apple Watch</h3>
+                <p>Live GDD, a glove-friendly timer, and one-tap Mow, Water, and Spray logging.</p>
+            </article>
+            <article class="eco-card">
+                <div class="feature-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a4 4 0 0 1 4 4v4a4 4 0 0 1-8 0V7a4 4 0 0 1 4-4z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
+                </div>
+                <h3>Siri &amp; Action Button</h3>
+                <p>Check GDD, check the spray window, log a mow, or start the lawn timer.</p>
+            </article>
+            <article class="eco-card">
+                <div class="feature-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                </div>
+                <h3>Home Screen widgets</h3>
+                <p>See live progress and the next planned task without opening the app.</p>
+            </article>
+            <article class="eco-card">
+                <div class="feature-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.4-1.5A4 4 0 0 0 6.5 19z"/></svg>
+                </div>
+                <h3>iCloud sync</h3>
+                <p>Lawns, logs, and settings stay with you across iPhone and Apple Watch.</p>
+            </article>
+            <article class="eco-card">
+                <div class="feature-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v4"/><path d="M8 21h8"/><path d="M7 11h10l-1 10H8L7 11z"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>
+                </div>
+                <h3>Smart sprinklers</h3>
+                <p>Optional HomeKit irrigation and Rachio, shown only when linked.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="pricing" aria-labelledby="pricing-heading">
+    <div class="wrap">
+        <div class="section-head">
+            <div class="section-kicker">GDDTracker Pro</div>
+            <h2 id="pricing-heading">Simple, honest pricing</h2>
+            <p>Pro unlocks the full 3.0 suite. Pay monthly, or save with annual and start with a 7-day free trial.</p>
+        </div>
+        <div class="pricing-grid">
+            <article class="price-card">
+                <div class="price-label">Monthly</div>
+                <h3>Pro Monthly</h3>
+                <div class="price">$0.99 <span>/ month</span></div>
+                <p>Full access, billed monthly through the App Store. Cancel anytime in your Apple ID settings.</p>
+                <a href="https://apps.apple.com/us/app/id6752981800" class="cta-btn secondary">Get Monthly</a>
+            </article>
+            <article class="price-card featured">
+                <div class="price-label">Best value · 7-day free trial</div>
+                <h3>Pro Annual</h3>
+                <div class="price">$9.99 <span>/ year</span></div>
+                <p>A full year of GDDTracker Pro for less than a monthly plan over the season. Trial applies to the annual subscription.</p>
+                <a href="https://apps.apple.com/us/app/id6752981800" class="cta-btn primary">Start Annual Trial</a>
+            </article>
+        </div>
+        <p class="pricing-note">Payment is charged to your Apple ID. Subscriptions renew automatically unless canceled at least 24 hours before the end of the current period. Manage or cancel anytime in App Store account settings.</p>
+    </div>
+</section>
+
+<section class="section" id="privacy-first" aria-labelledby="privacy-heading">
+    <div class="wrap">
+        <div class="privacy-band">
+            <div>
+                <div class="section-kicker">Privacy first</div>
+                <h2 id="privacy-heading">No ads. No data selling.</h2>
+                <p>Location is used to fetch local weather for Growing Degree Days. Lawn data stays on your device and in your iCloud account. Read the full policy anytime.</p>
+            </div>
+            <div class="privacy-points">
+                <div>No ads in the app</div>
+                <div>No selling personal data</div>
+                <div>On-device bag and label scanning</div>
+                <div><a href="https://gdd-tracker.com/privacy" style="color:var(--accent-green);text-decoration:none;">Read the privacy policy →</a></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section final-cta">
+    <div class="wrap">
+        <h2>Time the next application to the degree.</h2>
+        <p>Download GDDTracker 3.0 and let live Growing Degree Days lead the season.</p>
+        <div class="cta-row">
+            <a href="https://apps.apple.com/us/app/id6752981800" class="cta-btn primary">Download on the App Store</a>
+            <a href="https://gdd-tracker.com/support" class="cta-btn secondary">Get Support</a>
+        </div>
+    </div>
+</section>
+</main>
+
 <footer class="footer">
     <div class="footer-links">
         <a href="https://gdd-tracker.com/support">Support</a>
         <a href="https://gdd-tracker.com/privacy">Privacy Policy</a>
-        <a href="https://apps.apple.com/us/app/gddtracker/id6752981800">App Store</a>
+        <a href="https://apps.apple.com/us/app/id6752981800">App Store</a>
     </div>
-    <p class="footer-copy">&copy; 2026 GDD-Tracker. All rights reserved.</p>
+    <p class="footer-copy">&copy; 2026 GDDTracker. All rights reserved.</p>
 </footer>
 
+<script>
+(function () {
+    var track = document.getElementById('shot-track');
+    var cards = Array.prototype.slice.call(track.querySelectorAll('.shot-card'));
+    var dotsWrap = document.getElementById('shot-dots');
+    var thumbsWrap = document.getElementById('shot-thumbs');
+    var status = document.getElementById('shot-status');
+    var labels = [
+        'Live Growing Degree Days',
+        'Smart 48-Hour Spray Window',
+        '12-Month Care Plan',
+        'My Lawn Map',
+        'Bag & Label Scanner',
+        'Turf Diagnostics',
+        'Nutrient Budget & Soil Tests',
+        'Lawn Journal'
+    ];
+    var index = 0;
+
+    function scrollToIndex(i, smooth) {
+        index = Math.max(0, Math.min(cards.length - 1, i));
+        var card = cards[index];
+        var left = card.offsetLeft - (track.clientWidth - card.clientWidth) / 2;
+        track.scrollTo({ left: left, behavior: smooth === false ? 'auto' : 'smooth' });
+        updateUI();
+    }
+
+    function nearestIndex() {
+        var mid = track.scrollLeft + track.clientWidth / 2;
+        var best = 0;
+        var bestDist = Infinity;
+        cards.forEach(function (card, i) {
+            var cardMid = card.offsetLeft + card.clientWidth / 2;
+            var dist = Math.abs(cardMid - mid);
+            if (dist < bestDist) {
+                bestDist = dist;
+                best = i;
+            }
+        });
+        return best;
+    }
+
+    function updateUI() {
+        cards.forEach(function (card, i) {
+            card.classList.toggle('is-active', i === index);
+        });
+        Array.prototype.forEach.call(dotsWrap.children, function (dot, i) {
+            dot.setAttribute('aria-current', i === index ? 'true' : 'false');
+        });
+        Array.prototype.forEach.call(thumbsWrap.children, function (thumb, i) {
+            thumb.setAttribute('aria-current', i === index ? 'true' : 'false');
+        });
+        status.innerHTML = '<strong>' + (index + 1) + ' / ' + cards.length + '</strong> · ' + labels[index];
+    }
+
+    cards.forEach(function (card, i) {
+        var dot = document.createElement('button');
+        dot.type = 'button';
+        dot.setAttribute('aria-label', 'Show screenshot ' + (i + 1) + ': ' + labels[i]);
+        dot.addEventListener('click', function () { scrollToIndex(i); });
+        dotsWrap.appendChild(dot);
+
+        var thumb = document.createElement('button');
+        thumb.type = 'button';
+        thumb.setAttribute('aria-label', 'Show screenshot ' + (i + 1) + ': ' + labels[i]);
+        var img = card.querySelector('img').cloneNode(true);
+        img.removeAttribute('loading');
+        img.alt = '';
+        thumb.appendChild(img);
+        thumb.addEventListener('click', function () { scrollToIndex(i); });
+        thumbsWrap.appendChild(thumb);
+    });
+
+    document.getElementById('shot-prev').addEventListener('click', function () {
+        scrollToIndex(index - 1);
+    });
+    document.getElementById('shot-next').addEventListener('click', function () {
+        scrollToIndex(index + 1);
+    });
+
+    track.addEventListener('keydown', function (event) {
+        if (event.key === 'ArrowRight') {
+            event.preventDefault();
+            scrollToIndex(index + 1);
+        } else if (event.key === 'ArrowLeft') {
+            event.preventDefault();
+            scrollToIndex(index - 1);
+        }
+    });
+
+    var scrollTimer;
+    track.addEventListener('scroll', function () {
+        window.clearTimeout(scrollTimer);
+        scrollTimer = window.setTimeout(function () {
+            index = nearestIndex();
+            updateUI();
+        }, 80);
+    }, { passive: true });
+
+    updateUI();
+})();
+</script>
 </body>
 </html>
